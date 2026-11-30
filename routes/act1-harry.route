@@ -1,4 +1,4 @@
-# Snatcher (US Sega CD) Act 1: title -> lobby -> Chief's office (Junker ID) -> Engineering -> Detective's Room -> Computer Room -> Shooting Range -> Harry (Metal Gear, blaster) -> Turbocycle -> factory ruins -> inside the factory -> Gibson -> the cave-in -> the bomb in Little John.
+# Snatcher (US Sega CD) Act 1: title -> lobby -> Chief's office (Junker ID) -> Engineering -> Detective's Room -> Computer Room -> Shooting Range -> Harry (Metal Gear, blaster) -> Turbocycle -> factory ruins -> inside the factory -> Gibson -> the cave-in -> the bomb in Little John (saved to SAVE 1).
 at 3400:3:START            # title: Start opens OPTIONS
 at 3600:3:DOWN
 at 3640:3:DOWN
@@ -389,3 +389,12 @@ nav DOWN DOWN DOWN
 sel                        # LITTLE JOHN: the time bomb
 tap 5                      # bomb cutscene (2 taps), then pages: save often; Gillian hasn't saved yet
 wait 220                   # menu, cursor LOOK. Next: MOVE > RETREAT starts the first shooting scene.
+
+# End of this segment: Metal Gear saves to SAVE 1 here, as the game itself advises. routes/act1-factory.route loads it
+# (build.bat chains the two: the build pass boots the second segment with the backup RAM the first one wrote).
+nav DOWN DOWN DOWN DOWN    # USE METAL GEAR (the cursor was on LOOK)
+sel
+nav DOWN
+sel                        # SAVE
+tap 7                      # 2 pages, SAVE 1, saved, continue?, CONTINUE GAME, 1 page
+wait 220                   # menu, cursor MOVE

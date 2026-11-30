@@ -9,6 +9,8 @@ rem   MSYS2_ROOT       MSYS2 install folder (default C:\msys64; installed with w
 rem   SNATCHER_BUDGET  build-pass instruction budget (default 10000000000)
 rem   SNATCHER_JOBS    parallel compile jobs (default: number of processors)
 rem   SNATCHER_ROUTE   input route that drives the build pass (default routes\act1-harry.route)
+rem   SNATCHER_ROUTE2  second build-pass segment, booted from the save the first one ends with
+rem                    (default routes\act1-factory.route; none = skip)
 rem
 rem Nothing from the game or the BIOS is copied into the repository; everything derived goes to work\.
 setlocal EnableExtensions
@@ -18,6 +20,7 @@ if "%MSYS2_ROOT%"=="" set "MSYS2_ROOT=C:\msys64"
 if "%SNATCHER_BUDGET%"=="" set "SNATCHER_BUDGET=10000000000"
 if "%SNATCHER_JOBS%"=="" set "SNATCHER_JOBS=%NUMBER_OF_PROCESSORS%"
 if "%SNATCHER_ROUTE%"=="" set "SNATCHER_ROUTE=routes\act1-harry.route"
+if "%SNATCHER_ROUTE2%"=="" set "SNATCHER_ROUTE2=routes\act1-factory.route"
 set "UCRT=%MSYS2_ROOT%\ucrt64"
 set "CUE=%~f1"
 set "BIOS=%~f2"
@@ -76,10 +79,15 @@ if not exist work mkdir work
 if not exist work\save mkdir work\save
 "%PY%" tools\make_bram.py work\bram-formatted.bin || goto :fail
 "%PY%" tools\route.py "%SNATCHER_ROUTE%" work\input-route.txt || goto :fail
+set "EXTRA="
+if /i "%SNATCHER_ROUTE2%"=="none" goto :route2_done
+"%PY%" tools\route.py "%SNATCHER_ROUTE2%" work\input-route2.txt || goto :fail
+set "EXTRA=--extra-input-script work\input-route2.txt"
+:route2_done
 
 "%PY%" tools\watchdog.py --plain --label build --kill-seconds 0 -- "%SEGARECOMP%" sega-cd build --cue "%CUE_FIXED%" --bios "%BIOS%" --output work\game --runtime-dir external\segarecomp ^
   --cc "%UCRT%\bin\gcc.exe" --cxx "%UCRT%\bin\g++.exe" --cache-dir work\cache --jobs %SNATCHER_JOBS% ^
-  --backup-ram work\bram-formatted.bin --input-script work\input-route.txt --budget %SNATCHER_BUDGET% --pass-timeout 14400 ^
+  --backup-ram work\bram-formatted.bin --input-script work\input-route.txt %EXTRA% --budget %SNATCHER_BUDGET% --pass-timeout 14400 ^
   --link-arg -Wl,--stack,8388608 --emit-arg --disc-image --emit-arg main:31488:16769280:1280 --file-first structural ^
   --viewer 1 --sdl3-include "%UCRT%\include" --sdl3-lib "%UCRT%\lib"
 if errorlevel 1 (echo segarecomp build failed; see work\game\status.json& goto :fail)

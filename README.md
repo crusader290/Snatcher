@@ -15,8 +15,9 @@ CDC/CDD, PCM, stamp graphics, VDP, FM/PSG audio and backup RAM.
 > the first scene: the Junker HQ lobby with its command menu and dialogue. A
 > scripted route ([routes/](routes/)) takes Gillian through Junker HQ, collects
 > Metal Gear and the blaster, drives to the factory ruins, and works through
-> Gibson's murder scene to the bomb in Little John. Build passes along the
-> route (so far into the factory) have no typed stop. Details are in
+> Gibson's murder scene to the bomb in Little John, where it saves. A second
+> route loads that save, wins the first shooting scene and escapes as the
+> factory blows up. Build passes along both have no typed stop. Details are in
 > [docs/FINDINGS.md](docs/FINDINGS.md). The game is not playable end to end yet.
 
 ## You supply the inputs
@@ -45,12 +46,14 @@ play.bat
 
 It then builds the segarecomp CLI and checks the BIOS SHA-256. It fixes a CUE
 whose `FILE` line lacks `.bin`, writes a formatted backup RAM, and compiles the
-game along [routes/act1-harry.route](routes/act1-harry.route) into
-`work\game`. That last step takes about an hour on a cold cache. Run it with
-no arguments to stop after the dependencies.
+game along [routes/act1-harry.route](routes/act1-harry.route) and then,
+booted from the save that route ends with,
+[routes/act1-factory.route](routes/act1-factory.route) into `work\game`. That
+last step takes about three hours on a cold cache. Run it with no arguments to
+stop after the dependencies.
 
 `play.bat` starts the SDL3 viewer. Controls: arrows, Z/X/C for A/B/C, Return
-for Start, Esc for the menu. Saves are kept in `work\saveackup-ram.bin`.
+for Start, Esc for the menu. Saves are kept in `work\save\backup-ram.bin`.
 Code the build pass never reached still stops the program with a typed stop,
 so play coverage grows with the route.
 

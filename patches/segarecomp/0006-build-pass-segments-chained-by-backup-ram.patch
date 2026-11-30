@@ -1,0 +1,83 @@
+diff --git a/apps/segarecomp/sega_cd_build.cpp b/apps/segarecomp/sega_cd_build.cpp
+index d87dc76..d73b815 100644
+--- a/apps/segarecomp/sega_cd_build.cpp
++++ b/apps/segarecomp/sega_cd_build.cpp
+@@ -51,6 +51,7 @@ constexpr const char *kViewerFoundation[] = {"sv_settings.c", "sv_layout.c", "sv
+ 
+ struct Options {
+   fs::path cue, bios, output, runtime_dir, cache_dir, input_script, backup_ram;
++  std::vector<fs::path> extra_inputs;   // later build-pass segments, each booted with the backup RAM the previous segment's pass wrote
+   std::string cc, cxx;
+   std::vector<std::string> cc_args, cxx_args, link_args;
+   bool cxx_args_given = false;
+@@ -300,13 +301,24 @@ class Builder {
+                     (relocation_error.empty() ? std::string() : ",\"relocation\":\"" + relocation_error + "\"") + "}";
+         history_ += ",\"frontier\":" + frontier_;
+       }
+-      history_ += "}";
++      // A segment whose pass ran clean (no frontier, no typed stop) is covered: the next segment boots with the backup RAM it wrote and the
++      // rounds go on with the same admissions. Only the last segment's candidate is confirmed; a stop in any segment ends the build as before.
++      const bool next_segment = segment_ < o_.extra_inputs.size() && z80_added == 0 && frontier_.empty() && stop_class(report) == "none";
++      history_ += ",\"segment\":" + std::to_string(segment_) + "}";
+       if (z80_added != 0) {   // SEG-114: the candidate must run with every Z80 image it executes: rebuild with the registry before confirming
+         relocation_refusals_ = saved_refusals;
+         boot_unresolved_ = saved_unresolved;
+         frontier_.clear();
+         continue;
+       }
++      if (next_segment) {
++        ec.clear();
++        fs::copy_file(o_.output / "pass" / "backup-ram-out.bin", o_.output / ("segment" + std::to_string(segment_ + 1U) + "-backup-ram.bin"), fs::copy_options::overwrite_existing, ec);
++        if (ec) return fail({"pass", "segment " + std::to_string(segment_) + " wrote no backup RAM for the next segment"});
++        ++segment_;
++        std::cout << "@segment " << segment_ << " start" << std::endl;
++        continue;
++      }
+       // the candidate: a confirming pass must reproduce its outcome exactly
+       stage("confirm", "running");
+       std::string confirm_report, confirm_capture;
+@@ -805,8 +817,13 @@ class Builder {
+     std::vector<std::string> cmd{exe.string(), "--disc-dir", o_.cue.parent_path().string(), "--bios", o_.bios.string(), "--instruction-budget", std::to_string(o_.budget),
+                                  "--materialize-dir", dir.string(), "--report", (dir / "report.json").string()};
+     if (o_.until_tick != 0) { cmd.push_back("--until-tick"); cmd.push_back(std::to_string(o_.until_tick)); }
+-    if (!o_.backup_ram.empty()) { cmd.push_back("--backup-ram"); cmd.push_back(o_.backup_ram.string()); }
+-    if (!o_.input_script.empty()) { cmd.push_back("--input-script"); cmd.push_back(o_.input_script.string()); }
++    // Segment 0 runs --input-script with --backup-ram; segment k runs the k-th --extra-input-script, booted with the backup RAM written by
++    // segment k-1's candidate pass (so a route can end in an in-game save that the next segment loads). Every pass exports its backup RAM.
++    const fs::path bram = segment_ == 0 ? o_.backup_ram : o_.output / ("segment" + std::to_string(segment_) + "-backup-ram.bin");
++    const fs::path script = segment_ == 0 ? o_.input_script : o_.extra_inputs[segment_ - 1U];
++    if (!bram.empty()) { cmd.push_back("--backup-ram"); cmd.push_back(bram.string()); }
++    if (!o_.extra_inputs.empty()) { cmd.push_back("--backup-ram-out"); cmd.push_back((dir / "backup-ram-out.bin").string()); }
++    if (!script.empty()) { cmd.push_back("--input-script"); cmd.push_back(script.string()); }
+     for (const auto &set : o_.pass_sets) { cmd.push_back("--set"); cmd.push_back(set); }
+     const int code = run_process(cmd, dir / "stdout.log", {}, o_.pass_timeout);
+     if (code == kProcessTimedOut) return Failure{"pass", "the build pass exceeded its wall-clock bound"};
+@@ -1145,6 +1162,7 @@ class Builder {
+ 
+   Options o_;
+   std::string self_, bios_sha_, key_base_, history_, frontier_;
++  unsigned segment_ = 0;   // the build-pass segment the rounds are covering: 0 = --input-script, k = the k-th --extra-input-script
+   std::ofstream log_;
+   std::mutex log_mutex_;
+   std::atomic<unsigned> counter_{0};
+@@ -1203,6 +1221,7 @@ int segarecomp_sega_cd_build(int argc, char **argv) {
+     else if (key == "--pass-timeout") o.pass_timeout = static_cast<unsigned>(std::max(1, std::atoi(value.c_str())));
+     else if (key == "--input-script") o.input_script = value;
+     else if (key == "--backup-ram") o.backup_ram = value;
++    else if (key == "--extra-input-script") o.extra_inputs.push_back(value);
+     else if (key == "--optimize" && (value == "0" || value == "1" || value == "2")) o.optimize = value;
+     else if (key == "--aot-policy" && (value == "compatibility" || value == "optimized")) o.aot_policy = value;
+     else if (key == "--aot-model" && value == "gen2" && !o.aot_model_given) o.aot_model_given = true;
+diff --git a/apps/segarecomp/sega_cd_command.hpp b/apps/segarecomp/sega_cd_command.hpp
+index f93928c..d7d005c 100644
+--- a/apps/segarecomp/sega_cd_command.hpp
++++ b/apps/segarecomp/sega_cd_command.hpp
+@@ -28,7 +28,7 @@ inline constexpr const char *segarecomp_sega_cd_usage =
+     "                                    [--delivered <first-lba>:<count>[,...]] [--delivered-overflow 1]\n"
+     "  segarecomp sega-cd build --cue <disc.cue> --bios <image> --output <dir> --runtime-dir <runtime root> --cc <compiler> [--cc-arg <arg>]...\n"
+     "                           [--viewer 1 --sdl3-include <dir> --sdl3-lib <dir>] [--cache-dir <dir>] [--jobs <n>] [--budget <instructions>] [--until-tick <t>]\n"
+-    "                           [--pass-timeout <seconds>] [--keep-passes 0|1] [--reconstruction 0|1] [--static-producers 0|1] [--static-boot 0|1] [--main-z80 0|1] [--z80-audio 0|1] [--z80-alternatives 0|1] [--cxx <compiler> [--cxx-arg <arg>]...] [--input-script <file>] [--backup-ram <file>] [--optimize 0|1|2] [--link-arg <arg>]...\n"
++    "                           [--pass-timeout <seconds>] [--keep-passes 0|1] [--reconstruction 0|1] [--static-producers 0|1] [--static-boot 0|1] [--main-z80 0|1] [--z80-audio 0|1] [--z80-alternatives 0|1] [--cxx <compiler> [--cxx-arg <arg>]...] [--input-script <file>] [--backup-ram <file>] [--extra-input-script <file>]... [--optimize 0|1|2] [--link-arg <arg>]...\n"
+     "                           [--aot-policy compatibility|optimized [--aot-model gen2]]   (SEG-097-T003: `optimized` = EXPERIMENTAL frozen gen2 M3+B35 selective proposal; status.json aot_policy)\n"
+     "                           [--file-first all|structural [--file-first-max-bytes <n>] [--file-first-max-offsets <n>]]   (SEG-100, ADR 0221: also compile the disc's ISO9660 files before launch as base-less dynamic images, bound at run time; status.json file_first)\n"
+     "                           [--static-discovery 0|1] [--static-recursion 0|1] [--static-range hull|loaded]   (SEG-098-T002, ADR 0211: 1 = default, admit the disc modules the static loader scan proves; 0 = the previous build)\n"

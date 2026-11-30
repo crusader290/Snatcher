@@ -356,7 +356,58 @@ scrap needs INVESTIGATE before LOOK. The order came from the Let's Play
 Archive's screenshot LP of the Sega CD version, then each step was confirmed by
 replay.
 
-The route ends at the bomb reveal, about frame 161700. Per the LP, MOVE >
-RETREAT next starts the first shooting scene: insect robots attack, A draws
-the blaster and C fires, with 35 hits needed. That needs aimed pad input
-rather than menu picks, so it is the next thing to work out.
+The route ends at the bomb reveal, where Metal Gear saves to SAVE 1 (about
+frame 165,800).
+
+### The first shooting scene, and routes chained by saves
+
+MOVE > RETREAT from the bomb starts the first shooting scene. Metal Gear's
+warnings play without input, the life bar appears about 520 frames after the
+RETREAT page, and insectors close in from the eight positions round the centre
+of a 3x3 grid (never the centre). With the joypad, A draws the blaster and shows
+the grid, the held D-pad direction places the crosshair (released, it returns to
+the centre), and each C tap fires once. Holding C does not auto-fire. Left
+alone, Gillian dies in about 1,000 frames and the game offers CONTINUE
+INVESTIGATION or QUIT INVESTIGATION.
+
+An input script can't react to where the insectors appear, so the route's
+`sweep HOLD FRAMES` step aims round the eight positions in turn with one C tap
+at each. Each cardinal direction is held across three positions (diagonal,
+itself, diagonal), so every change of aim is one press or release. Firing at
+every other position loses.
+
+| Sweep (frames per position) | From the save | From boot |
+|---|---|---|
+| 6, 8, 10 | lose | |
+| 12 | win, low life | |
+| 14 | lose | win |
+| 16 | win, about 3/4 life (compact sweep) | lose |
+| 18, 20, 24, 16 with 8 to 40 frames' delay | | lose |
+
+Two things follow from that table. The insectors' pattern depends on the whole
+history of the run, so a sweep that wins from the save loses from boot. And one
+script from boot through the fight was 64,842 bytes, at segarecomp's 64 KiB and
+4,096-event input-script limit, so the route could not have gone much further
+anyway.
+
+Hence two segments. [routes/act1-harry.route](../routes/act1-harry.route) ends
+with Metal Gear saving to SAVE 1 at the bomb.
+[routes/act1-factory.route](../routes/act1-factory.route) boots with that backup
+RAM. On the title, START opens the INVESTIGATION FILE screen, and further
+START presses load SNATCHER 1 by frame 4,600. It then plays the fight with the
+16-frame sweep, the first aid (11 pages), MOVE > EXIT, and the escape as the
+factory blows up. Probing from the save takes about a minute instead of about
+25, which is what made the sweep tuning practical.
+
+[patches/segarecomp/0006](../patches/segarecomp/0006-build-pass-segments-chained-by-backup-ram.patch)
+lets one build cover both segments. `--extra-input-script` adds a segment.
+Every build pass exports its backup RAM. When a segment's pass ends clean (no
+frontier, no typed stop), the next segment boots with the backup RAM that pass
+wrote, and the rounds go on with the same admissions. Only the last segment's
+candidate is confirmed. build.bat passes `SNATCHER_ROUTE2` (default
+routes\act1-factory.route) this way.
+
+The first build with both segments ran clean in 7 rounds (about three hours).
+Segment 0 settled in round 5 with no stop. The backup RAM it wrote was
+byte-identical to the probe save, and segment 1's pass applied all 754 of its
+input events with no stop and nothing new to admit.

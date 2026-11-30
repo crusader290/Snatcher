@@ -1,0 +1,21 @@
+# Snatcher (US Sega CD) Act 1, second segment: load SAVE 1 (written at the end of routes/act1-harry.route) -> the
+# insector fight -> first aid -> out of the factory as it blows up.
+# Boot it with the backup RAM the first segment wrote (build.bat does this through the build pass).
+at 3400:3:START            # title: with a save, START opens the INVESTIGATION FILE screen
+at 4000:6:START            # (OPTIONS)
+at 4300:6:START            # loads SNATCHER 1: the rubble room with the bomb in Little John, menu cursor MOVE
+clock 4800
+
+# The first shooting scene: insectors at the 8 positions around the centre of a 3x3 grid. A draws the blaster, the held
+# D-pad direction aims, C fires (holding C does not auto-fire). An input script can't react to where they appear, so
+# `sweep` aims round the 8 positions with a C tap at each. The pattern depends on the game's state, which is why the
+# fight runs from a save: from it, 16-frame steps win with about three quarters of the life bar left.
+sel                        # MOVE
+nav DOWN
+sel                        # RETREAT
+tap 1                      # 1 page; Metal Gear's warnings then play on their own and the fight starts
+wait 520
+press A 6                  # draw the blaster
+wait 50
+sweep 16 2400              # the fight is over by about 2350 frames
+tap 13                     # first aid (11 pages); MOVE; EXIT: Gillian carries Metal Gear out and the factory blows up
