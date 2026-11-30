@@ -6,7 +6,7 @@ A route file holds one step per line (# starts a comment):
   at FRAME:DUR:BUTTONS            absolute press (prefix steps, e.g. the title menu)
   every START:END:STEP:DUR:BUTTONS absolute repeated tap
   clock FRAME                     set the running clock (frame the next menu is ready)
-  nav KEY...                      cursor moves, NAV_GAP frames apart
+  nav [GAP] KEY...                cursor moves, GAP (default NAV_GAP) frames apart; the name entry grid drops a move 40 frames after another
   sel                             press C on the highlighted item, then wait SEL_WAIT
   text N                          N C taps, TEXT_GAP apart (one per text page), then wait TEXT_GAP
   tap N                           N C taps like `text` without the closing wait (a menu pick inside a tap run)
@@ -63,9 +63,12 @@ def compile_route(lines):
         elif op == "clock":
             clock = int(args[0])
         elif op == "nav":
+            gap = NAV_GAP
+            if args and args[0].isdigit():
+                gap, args = int(args[0]), args[1:]
             for key in args:
                 presses.append(f"{clock}:{NAV_DUR}:{key}")
-                clock += NAV_GAP
+                clock += gap
         elif op == "sel":
             presses.append(f"{clock}:{TAP_DUR}:C")
             clock += SEL_WAIT

@@ -16,8 +16,11 @@ CDC/CDD, PCM, stamp graphics, VDP, FM/PSG audio and backup RAM.
 > scripted route ([routes/](routes/)) takes Gillian through Junker HQ, collects
 > Metal Gear and the blaster, drives to the factory ruins, and works through
 > Gibson's murder scene to the bomb in Little John, where it saves. A second
-> route loads that save, wins the first shooting scene and escapes as the
-> factory blows up. Build passes along both have no typed stop. Details are in
+> route loads that save, wins the first shooting scene, escapes as the factory
+> blows up, and goes on through Junker HQ (the Detective's Room evidence,
+> Napoleon on the videophone, Katrina's file in Jordan) to Gibson's house, where
+> it answers Katrina's questions and saves inside. Build passes along both have
+> no typed stop. Details are in
 > [docs/FINDINGS.md](docs/FINDINGS.md). The game is not playable end to end yet.
 
 ## You supply the inputs

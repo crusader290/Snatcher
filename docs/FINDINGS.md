@@ -411,3 +411,53 @@ The first build with both segments ran clean in 7 rounds (about three hours).
 Segment 0 settled in round 5 with no stop. The backup RAM it wrote was
 byte-identical to the probe save, and segment 1's pass applied all 754 of its
 input events with no stop and nothing new to admit.
+
+### After the factory: Junker HQ, Napoleon, Jordan and Katrina
+
+The second route now runs on past the explosion. With no input the game plays
+the escape, the city, Mika in the lobby and the Chief's briefing (all voiced,
+no text box), and the Chief's office menu is up by frame 19,200. Voiced
+portrait scenes ignore C, so a route can tap through them or wait them out.
+Pages with a text box always wait for C.
+
+From there, in order:
+
+| Where | Steps |
+|---|---|
+| Chief's office | MOVE > ENGINEERING ROOM: the Chief asks about the wound (8 pages), Engineering (1), then Harry and the memory chip play without text |
+| Detective's Room | arrival (4); LOOK and INVESTIGATE NEAR DESK; INVESTIGATE DESK DRAWER (locked); POSSESSIONS > USE > KEY opens it; capsules (a voiced scene) and the disk, stored with LOOK DISK; INVESTIGATE LOCKER, COAT, CHESS PIECE; LOOK CHESS PIECE stores it |
+| Engineering | LOOK PHOTO, LOOK HARRY (adds the brandy bottle), INVESTIGATE BRANDY BOTTLE (a number on the label) |
+| Videophone | USE METAL GEAR > VIDEOPHONE > CALL, dial the number on a 3x4 keypad, START. Napoleon wants a password; ANSWER opens a letter grid, and REIGN is accepted. He names Alton Plaza; then DON'T CALL |
+| Computer Room | USE JORDAN > USE CARD > LOAD I.D. FILE > ENTER NAME, first and last name with no space (KATRINAGIBSON): her file, with the detail her questions need |
+| Front, Turbocycle | Mika (6 pages, then 15 more on ENTER TURBOCYCLE); GIBSON'S HOUSE and ALTON PLAZA are now on the Turbocycle list |
+| Gibson's house | LOOK and INVESTIGATE HOUSE (adds KNOCK); KNOCK; TALK; POSSESSIONS > SHOW > JUNKER I.D.; ANSWER QUESTION > GIBSON'S AGE on the keypad (55); ANSWER QUESTION > ABOUT KATRINA on the letter grid: the type of mark (BIRTHMARK), its shape (HEART), where (THIGH). She opens the door, and her scene plays without text |
+
+The route ends in Katrina's house with Metal Gear saving to SAVE 2, at about
+frame 115,400 of the segment.
+
+Some things that cost probes:
+
+- The keypad and the letter grid wrap left and right and stop at the top and
+  bottom. The letter grid needs about 90 frames between moves (it drops a move
+  40 frames after another). Each entry starts some 400 frames after the screen
+  opens.
+- The keypad cursor is not always on 0. On the full path it starts on 5 (it
+  seems to share the fight's crosshair, which ends centred). Dialling still
+  works because the first moves are UP, which stop at the top row.
+- Pages differ on a second visit: the Computer Room, Jordan's greeting and its
+  I.D. file each have fewer pages the second time, and Katrina wants the I.D.
+  shown again after a failed answer.
+- A wrong answer to Katrina leaves the door shut, and Metal Gear suggests coming
+  back. HEART and HEARTSHAPED are wrong as the first answer; the game asks
+  type, shape and place in turn. The Jordan lookup counts whether it comes before
+  or after she asks.
+- Probe saves (Metal Gear SAVE at points along the way, loaded from the title's
+  INVESTIGATION FILE screen with DOWN to the slot) made each probe a minute or
+  two instead of up to ten. But a route probed from a save can still drift on
+  the full path: on the full path a C near frame 55,560 during Napoleon's call
+  is ignored, so the password typed as EIGN until the typing started 120 frames
+  later. Only a replay from SAVE 1 settles a route.
+
+The build with the extended second segment ran clean in 7 rounds. Segment 1's
+pass applied all 1,580 input events with no stop, ran well past the route's
+end, and wrote backup RAM byte-identical to the probe's SAVE 2.

@@ -1,6 +1,10 @@
-# Snatcher (US Sega CD) Act 1, second segment: load SAVE 1 (written at the end of routes/act1-harry.route) -> the
-# insector fight -> first aid -> out of the factory as it blows up.
+# Snatcher (US Sega CD), second segment: load SAVE 1 (written at the end of routes/act1-harry.route) -> the insector
+# fight -> first aid -> out of the factory as it blows up -> Junker HQ: the Detective's Room evidence, Harry's brandy
+# bottle, Napoleon on the videophone, Katrina's file in Jordan -> Gibson's house: Katrina's questions -> inside with
+# Katrina, saved to SAVE 2.
 # Boot it with the backup RAM the first segment wrote (build.bat does this through the build pass).
+# Entry screens: the keypad and the letter grid wrap left/right and stop at the top/bottom; moves are 90 frames apart
+# and C presses 8 frames long, which the full path needs (see docs/FINDINGS.md).
 at 3400:3:START            # title: with a save, START opens the INVESTIGATION FILE screen
 at 4000:6:START            # (OPTIONS)
 at 4300:6:START            # loads SNATCHER 1: the rubble room with the bomb in Little John, menu cursor MOVE
@@ -19,3 +23,341 @@ press A 6                  # draw the blaster
 wait 50
 sweep 16 2400              # the fight is over by about 2350 frames
 tap 13                     # first aid (11 pages); MOVE; EXIT: Gillian carries Metal Gear out and the factory blows up
+
+clock 19300                # Chief's office menu, cursor MOVE
+sel                        # MOVE
+nav DOWN
+sel                        # ENGINEERING ROOM
+tap 9                      # Chief: the wound (8 pages); Engineering (1)
+wait 3960                  # Harry and the memory chip play without text; menu by 11000
+sel                        # MOVE
+nav DOWN
+sel                        # DETECTIVE'S ROOM
+text 4                     # Detective's Room: 4 pages; menu MOVE LOOK INVESTIGATE POSSESSIONS USE METAL GEAR
+nav DOWN
+sel                        # LOOK
+sel                        # NEAR DESK
+text 2                     # LOOK NEAR DESK
+nav DOWN
+sel                        # INVESTIGATE
+sel                        # NEAR DESK
+text 1                     # INVESTIGATE NEAR DESK; DESK DRAWER appears
+sel                        # INVESTIGATE
+nav DOWN
+sel                        # DESK DRAWER
+text 3                     # INVESTIGATE DESK DRAWER: locked
+nav DOWN
+sel                        # POSSESSIONS
+nav DOWN DOWN
+sel                        # USE
+sel                        # KEY
+text 4                     # the drawer opens: capsules and a disk
+nav UP UP
+sel                        # LOOK
+nav DOWN DOWN DOWN
+sel                        # CAPSULE
+text 1                     # LOOK CAPSULE
+nav DOWN
+sel                        # INVESTIGATE
+nav DOWN DOWN DOWN
+sel                        # CAPSULE
+wait 1500                  # capsule scene (voiced, no text box) to about 20300
+text 2                     # keep the capsules; Metal Gear has analysed them
+sel                        # INVESTIGATE
+nav DOWN DOWN
+sel                        # DISK
+text 2                     # INVESTIGATE DISK
+nav UP
+sel                        # LOOK
+nav DOWN DOWN
+sel                        # DISK
+text 3                     # LOOK DISK: stored as evidence
+nav DOWN
+sel                        # INVESTIGATE
+nav DOWN DOWN DOWN
+sel                        # LOCKER
+text 2                     # INVESTIGATE LOCKER: a coat
+sel                        # INVESTIGATE
+nav DOWN DOWN DOWN DOWN
+sel                        # COAT
+text 3                     # INVESTIGATE COAT: a chess piece
+sel                        # INVESTIGATE
+nav DOWN DOWN DOWN DOWN DOWN
+sel                        # CHESS PIECE
+text 1                     # INVESTIGATE CHESS PIECE
+nav UP
+sel                        # LOOK
+nav DOWN DOWN DOWN DOWN DOWN
+sel                        # CHESS PIECE
+text 4                     # LOOK CHESS PIECE: stored as evidence
+nav UP                     # MOVE (cursor was on LOOK)
+sel                        # MOVE
+text 1                     # where to?
+nav DOWN
+sel                        # ENGINEERING ROOM
+text 4                     # close the drawer and locker; Engineering; Harry sobbing
+nav DOWN
+sel                        # LOOK
+nav DOWN DOWN
+sel                        # PHOTO
+text 1                     # LOOK PHOTO
+sel                        # LOOK
+sel                        # HARRY
+text 1                     # LOOK HARRY: asleep with a brandy bottle
+nav DOWN
+sel                        # INVESTIGATE
+nav DOWN DOWN DOWN
+sel                        # BRANDY BOTTLE
+text 5                     # INVESTIGATE BRANDY BOTTLE: 39-5644 on the label
+nav DOWN DOWN DOWN
+sel                        # USE METAL GEAR
+sel                        # VIDEOPHONE
+tap 1                      # let's use the videophone
+tap 1                      # CALL
+text 1                     # what number? keypad; on this path the cursor starts on 5 (UP stops at the top row)
+nav 90 UP UP UP RIGHT
+press C 8
+wait 120
+nav 90 DOWN DOWN
+press C 8
+wait 120
+nav 90 UP LEFT
+press C 8
+wait 120
+nav 90 RIGHT
+press C 8
+wait 120
+nav 90 LEFT LEFT
+press C 8
+wait 120
+press C 8
+wait 200
+press START
+wait 300
+wait 800                   # Napoleon answers (voiced, no text box)
+tap 6                      # Napoleon call: informant talk; asks for the password
+tap 4                      # the riddle, input with the cursor, ANSWER menu, ANSWER
+wait 400                   # letter grid, cursor on A
+wait 120                   # a C near frame 55560 of this path is ignored (CD access?); start typing later
+nav 90 DOWN RIGHT RIGHT RIGHT RIGHT
+press C 8                  # R
+wait 120
+nav 90 UP
+press C 8                  # E
+wait 120
+nav 90 RIGHT RIGHT RIGHT RIGHT
+press C 8                  # I
+wait 120
+nav 90 LEFT LEFT
+press C 8                  # G
+wait 120
+nav 90 DOWN LEFT LEFT LEFT LEFT LEFT LEFT
+press C 8                  # N
+wait 200
+press START
+wait 300
+text 6                     # meet at Alton Plaza; how did you know?; CALL / DON'T CALL / ASK METAL NUMBER
+nav DOWN
+sel                        # DON'T CALL
+wait 220                   # menu, cursor MOVE
+sel                        # MOVE (Engineering: CHIEF'S OFFICE / DETECTIVE'S ROOM / COMPUTER ROOM / FRONT / SHOOTING RANGE)
+nav DOWN DOWN
+sel                        # COMPUTER ROOM
+text 2                     # Computer Room; Jordan; menu MOVE LOOK INVESTIGATE ASK USE JORDAN POSSESSIONS USE METAL GEAR
+nav DOWN DOWN DOWN DOWN
+sel                        # USE JORDAN
+text 3                     # Jordan: intro, insert card, Gillian; USE CARD / QUIT JORDAN
+sel                        # USE CARD
+text 4                     # card in, confirmed, what info?, Gillian; LOAD I.D. FILE / LOAD FACT FILE / QUIT
+sel                        # LOAD I.D. FILE
+tap 4                      # ID file; first+last name, no space; example; or a first name only
+wait 220                   # ENTER NAME / QUIT I.D. FILE
+sel                        # ENTER NAME
+wait 400                   # letter grid, cursor A
+nav 90 RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT
+press C 8                  # K
+wait 120
+nav 90 LEFT LEFT LEFT LEFT LEFT LEFT LEFT LEFT LEFT LEFT
+press C 8                  # A
+wait 120
+nav 90 DOWN RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT
+press C 8                  # T
+wait 120
+nav 90 LEFT LEFT
+press C 8                  # R
+wait 120
+nav 90 UP RIGHT RIGHT RIGHT RIGHT
+press C 8                  # I
+wait 120
+nav 90 DOWN LEFT LEFT LEFT LEFT LEFT LEFT LEFT LEFT
+press C 8                  # N
+wait 120
+nav 90 UP
+press C 8                  # A
+wait 120
+nav 90 RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT
+press C 8                  # G
+wait 120
+nav 90 RIGHT RIGHT
+press C 8                  # I
+wait 120
+nav 90 LEFT LEFT LEFT LEFT LEFT LEFT LEFT
+press C 8                  # B
+wait 120
+nav 90 DOWN RIGHT RIGHT RIGHT RIGHT
+press C 8                  # S
+wait 120
+nav 90 LEFT LEFT LEFT LEFT
+press C 8                  # O
+wait 120
+nav 90 LEFT
+press C 8                  # N
+wait 120
+wait 140
+press START
+wait 100
+text 4                     # Katrina's file: name, stats, bio, the birthmark; ENTER NAME / QUIT I.D. FILE
+nav DOWN
+sel                        # QUIT I.D. FILE
+wait 60                    # LOAD I.D. FILE / LOAD FACT FILE / QUIT
+nav DOWN DOWN
+sel                        # QUIT
+text 2                     # Jordan signs off; menu, cursor MOVE
+sel                        # MOVE
+text 1                     # where to? CHIEF'S OFFICE / DETECTIVE'S ROOM / ENGINEERING ROOM / FRONT / SHOOTING RANGE
+nav DOWN DOWN DOWN
+sel                        # FRONT
+text 6                     # Mika at the front; menu MOVE LOOK INVESTIGATE ASK DO SOMETHING POSSESSIONS USE METAL GEAR
+sel                        # MOVE
+sel                        # ENTER TURBOCYCLE
+tap 6                      # Mika: heading out
+tap 6                      # Mika: your wife
+tap 3                      # Mika: be careful; onto the Turbocycle
+wait 440                   # the boarding page types out (a tap while it types is risky)
+text 1                     # where to? EXIT TURBOCYCLE / GILLIAN'S APARTMENT / GIBSON'S HOUSE / ALTON PLAZA
+nav DOWN DOWN
+sel                        # GIBSON'S HOUSE
+tap 1                      # heading to Gibson's house
+wait 1100                  # the drive
+text 1                     # arrived; menu EXIT TURBOCYCLE / JUNKER HQ / GILLIAN'S APARTMENT / ALTON PLAZA
+sel                        # EXIT TURBOCYCLE
+text 1                     # Gibson's house; menu ENTER TURBOCYCLE / LOOK / INVESTIGATE / POSSESSIONS / USE METAL GEAR
+nav DOWN
+sel                        # LOOK
+sel                        # HOUSE
+text 1                     # LOOK HOUSE
+nav DOWN
+sel                        # INVESTIGATE
+sel                        # HOUSE
+text 2                     # INVESTIGATE HOUSE: no doorbell; KNOCK appears, cursor on LOOK
+nav UP
+sel                        # KNOCK
+text 2                     # KNOCK: Katrina answers; TALK appears, cursor on KNOCK
+nav DOWN DOWN DOWN
+sel                        # TALK
+text 5                     # TALK: Katrina wants proof
+nav DOWN
+sel                        # POSSESSIONS
+nav DOWN DOWN
+sel                        # SHOW
+sel                        # JUNKER I.D.
+text 2                     # SHOW JUNKER I.D.: how old is her father?; ANSWER QUESTION appears, cursor POSSESSIONS
+nav UP
+sel                        # ANSWER QUESTION
+sel                        # GIBSON'S AGE
+tap 2                      # how old?; use the pad and START
+wait 300                   # keypad, cursor on 0
+nav 90 UP UP
+press C 8                  # 5
+wait 120
+press C 8                  # 5
+wait 100
+press START
+wait 100
+text 3                     # 55 is right; now a question about Katrina; menu cursor ENTER TURBOCYCLE
+nav DOWN DOWN DOWN DOWN
+sel                        # ANSWER QUESTION
+sel                        # ABOUT KATRINA
+tap 6                      # questions; Alpha-One; Jordan; what mark?; answer and START
+wait 400                   # letter grid, cursor A
+nav 90 RIGHT
+press C 8                  # B
+wait 120
+nav 90 RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT
+press C 8                  # I
+wait 120
+nav 90 DOWN LEFT LEFT LEFT LEFT
+press C 8                  # R
+wait 120
+nav 90 RIGHT RIGHT
+press C 8                  # T
+wait 120
+nav 90 UP RIGHT
+press C 8                  # H
+wait 120
+nav 90 RIGHT RIGHT RIGHT RIGHT RIGHT
+press C 8                  # M
+wait 120
+nav 90 LEFT LEFT LEFT LEFT LEFT LEFT LEFT LEFT LEFT LEFT LEFT LEFT
+press C 8                  # A
+wait 120
+nav 90 DOWN RIGHT RIGHT RIGHT RIGHT
+press C 8                  # R
+wait 120
+nav 90 UP RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT
+press C 8                  # K
+wait 120
+wait 200
+press START
+wait 100
+tap 3
+wait 400                   # letter grid, cursor A
+nav 90 RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT
+press C 8                  # H
+wait 120
+nav 90 LEFT LEFT LEFT
+press C 8                  # E
+wait 120
+nav 90 LEFT LEFT LEFT LEFT
+press C 8                  # A
+wait 120
+nav 90 DOWN RIGHT RIGHT RIGHT RIGHT
+press C 8                  # R
+wait 120
+nav 90 RIGHT RIGHT
+press C 8                  # T
+wait 120
+wait 200
+press START
+wait 100
+tap 3
+wait 400                   # letter grid, cursor A
+nav 90 DOWN RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT
+press C 8                  # T
+wait 120
+nav 90 UP RIGHT
+press C 8                  # H
+wait 120
+nav 90 RIGHT
+press C 8                  # I
+wait 120
+nav 90 LEFT LEFT
+press C 8                  # G
+wait 120
+nav 90 RIGHT
+press C 8                  # H
+wait 120
+wait 200
+press START
+wait 100
+text 3                     # inner thigh; embarrassing; she opens the door
+wait 4400                  # inside with Katrina (voiced, no text box); menu MOVE LOOK INVESTIGATE ASK DO SOMETHING POSSESSIONS USE METAL GEAR
+nav UP                     # USE METAL GEAR
+sel
+nav DOWN
+sel                        # SAVE
+tap 2
+wait 220
+nav DOWN                   # SAVE 2 (empty on this path)
+tap 5                      # SAVE 2, saved, continue?, CONTINUE GAME, 1 page
+wait 220                   # menu, cursor MOVE
